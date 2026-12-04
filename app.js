@@ -122,9 +122,10 @@ function handleClick(event) {
 }
 document.addEventListener("click", handleClick);
 $("#global-search").addEventListener("input", event => {
+  const query = event.target.value;
   if ($(".view-panel.is-visible")?.dataset.panel !== "destinations") setView("destinations");
-  $("#global-search").value = event.target.value;
-  filterDestinations(event.target.value);
+  $("#global-search").value = query;
+  filterDestinations(query);
 });
 document.addEventListener("keydown", event => {
   if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
