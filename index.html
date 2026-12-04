@@ -3,24 +3,157 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#07080a">
+  <meta name="theme-color" content="#090b0a">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="EYEFIND is the city’s in-world internet. Discover specialist destinations, dealerships, and interactive vehicle listings.">
-  <meta property="og:title" content="EYEFIND — The city, connected.">
-  <meta property="og:description" content="Discover the city’s destinations, showrooms and specialist services in one considered place.">
-  <meta property="og:type" content="website">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>EYEFIND — The city, connected.</title>
+  <meta name="description" content="EYEFIND — your city, connected. A focused dashboard for discovering destinations.">
+  <title>EYEFIND — Dashboard</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <div id="app" class="app-root">
-    <div class="boot-screen" role="status" aria-live="polite">
-      <span class="boot-mark" aria-hidden="true"></span>
-      <span>Opening EYEFIND</span>
-    </div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="EYEFIND dashboard">
+        <span class="brand-mark"><i></i></span>
+        <span class="brand-name">EYEFIND<span class="brand-period">.</span></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="nav-item is-active" href="#overview" data-view="overview"><span class="nav-icon" data-icon="grid"></span><span>Overview</span></a>
+        <a class="nav-item" href="#destinations" data-view="destinations"><span class="nav-icon" data-icon="compass"></span><span>Destinations</span><span class="nav-count">02</span></a>
+        <a class="nav-item" href="#saved" data-view="saved"><span class="nav-icon" data-icon="bookmark"></span><span>Saved</span><span class="nav-count" id="saved-nav-count">00</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-icon" data-icon="spark"></span>
+          <span class="note-title">A clearer way around.</span>
+          <span class="note-copy">The city's destinations, brought together in one place.</span>
+        </div>
+        <div class="sidebar-foot"><span class="status-dot"></span> EYEFIND DIRECTORY <span class="foot-version">01.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand">
+          <span class="brand-mark"><i></i></span>
+          <span class="brand-name">EYEFIND<span class="brand-period">.</span></span>
+        </div>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-actions">
+          <label class="search-control" for="global-search">
+            <span data-icon="search"></span>
+            <input id="global-search" type="search" placeholder="Search destinations" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <button class="avatar-button" id="profile-button" aria-label="Profile menu">T</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view-panel is-visible" id="view-overview" data-panel="overview">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> YOUR CITY, CONNECTED</div>
+              <h1>Good to see you<span class="heading-period">.</span></h1>
+              <p class="welcome-copy">A more considered way to explore what's out there.</p>
+            </div>
+            <div class="date-chip"><span class="date-dot"></span> DIRECTORY OVERVIEW</div>
+          </div>
+
+          <section class="hero-panel">
+            <div class="hero-copy">
+              <span class="hero-kicker">THE CITY DIRECTORY</span>
+              <h2>Find your<br><em>next destination.</em></h2>
+              <p>Explore specialist destinations and automotive collections, all in one focused space.</p>
+              <button class="primary-button" data-go="destinations">Explore destinations <span data-icon="arrow"></span></button>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+              <div class="hero-core"><span class="core-ring"></span><span class="core-point"></span></div>
+              <span class="orbit-label orbit-label-one">DISCOVER</span><span class="orbit-label orbit-label-two">EXPLORE</span>
+            </div>
+            <div class="hero-index">01 <span>/</span> 02</div>
+          </section>
+
+          <div class="section-heading">
+            <div><span class="section-overline">QUICK ACCESS</span><h2>Your destinations</h2></div>
+            <button class="text-button" data-go="destinations">View all <span data-icon="arrow"></span></button>
+          </div>
+
+          <div class="destination-grid" id="overview-destinations">
+            <article class="destination-card morsa-card" data-searchable="morsa specialist supply military ordnance">
+              <div class="card-topline"><span class="destination-symbol morsa-symbol">M</span><button class="save-button" data-save="morsa" aria-label="Save MORSA"><span data-icon="bookmark"></span></button></div>
+              <div class="card-meta"><span class="meta-dot"></span> SPECIALIST SUPPLY</div>
+              <h3>MORSA</h3>
+              <p>Specialist capability. Carefully sourced.</p>
+              <button class="card-link" data-open="morsa">Open destination <span data-icon="arrow"></span></button>
+              <span class="card-index">01</span>
+            </article>
+            <article class="destination-card scorpion-card" data-searchable="scorpion automotive dealership performance vehicles">
+              <div class="card-topline"><span class="destination-symbol scorpion-symbol">S</span><button class="save-button" data-save="scorpion" aria-label="Save Scorpion"><span data-icon="bookmark"></span></button></div>
+              <div class="card-meta"><span class="meta-dot"></span> AUTOMOTIVE</div>
+              <h3>Scorpion</h3>
+              <p>Purposeful design. Pure performance.</p>
+              <button class="card-link" data-open="scorpion">Open destination <span data-icon="arrow"></span></button>
+              <span class="card-index">02</span>
+            </article>
+          </div>
+
+          <div class="bottom-grid">
+            <section class="saved-summary">
+              <div class="section-heading compact-heading"><div><span class="section-overline">YOUR COLLECTION</span><h2>Saved destinations</h2></div><span class="saved-total" id="saved-total">00</span></div>
+              <div class="saved-empty" id="saved-summary-content">
+                <span class="empty-symbol" data-icon="bookmark"></span>
+                <div><strong>Your shortlist starts here.</strong><span>Save a destination to keep it close.</span></div>
+                <button class="icon-button" data-go="destinations" aria-label="Browse destinations"><span data-icon="arrow"></span></button>
+              </div>
+            </section>
+            <section class="directory-note">
+              <span class="note-orbit"><span></span></span>
+              <div><span class="section-overline">MADE TO BE SIMPLE</span><h2>Less searching.<br>More discovering.</h2><p>A focused directory that keeps the useful things within reach.</p></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel" id="view-destinations" data-panel="destinations">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-line"></span> DISCOVER</div><h1>Destinations<span class="heading-period">.</span></h1><p>Explore the places that make up the directory.</p></div>
+          <div class="filter-row"><span class="filter-label">ALL DESTINATIONS <b>02</b></span><span class="filter-rule"></span><span class="filter-caption">CURATED DIRECTORY</span></div>
+          <div class="destination-grid destination-grid-page" id="all-destinations">
+            <article class="destination-card morsa-card" data-searchable="morsa specialist supply military ordnance">
+              <div class="card-topline"><span class="destination-symbol morsa-symbol">M</span><button class="save-button" data-save="morsa" aria-label="Save MORSA"><span data-icon="bookmark"></span></button></div>
+              <div class="card-meta"><span class="meta-dot"></span> SPECIALIST SUPPLY</div><h3>MORSA</h3><p>Specialist capability. Carefully sourced.</p>
+              <button class="card-link" data-open="morsa">Open destination <span data-icon="arrow"></span></button><span class="card-index">01</span>
+            </article>
+            <article class="destination-card scorpion-card" data-searchable="scorpion automotive dealership performance vehicles">
+              <div class="card-topline"><span class="destination-symbol scorpion-symbol">S</span><button class="save-button" data-save="scorpion" aria-label="Save Scorpion"><span data-icon="bookmark"></span></button></div>
+              <div class="card-meta"><span class="meta-dot"></span> AUTOMOTIVE</div><h3>Scorpion</h3><p>Purposeful design. Pure performance.</p>
+              <button class="card-link" data-open="scorpion">Open destination <span data-icon="arrow"></span></button><span class="card-index">02</span>
+            </article>
+          </div>
+          <div class="no-results" id="no-results" hidden><span data-icon="search"></span><strong>No destinations found</strong><p>Try a different search term.</p></div>
+        </section>
+
+        <section class="view-panel" id="view-saved" data-panel="saved">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-line"></span> YOUR COLLECTION</div><h1>Saved<span class="heading-period">.</span></h1><p>Your bookmarked destinations, ready when you are.</p></div>
+          <div class="destination-grid destination-grid-page" id="saved-destinations"></div>
+          <div class="saved-page-empty" id="saved-page-empty"><span class="empty-large" data-icon="bookmark"></span><h2>Nothing saved yet.</h2><p>Keep your favourite destinations close by adding them to your collection.</p><button class="primary-button" data-go="destinations">Browse destinations <span data-icon="arrow"></span></button></div>
+        </section>
+
+        <footer class="page-footer"><span>EYEFIND<span class="brand-period">.</span></span><span>THE CITY, CONNECTED.</span><span>DESIGNED FOR DISCOVERY</span></footer>
+      </div>
+    </main>
   </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="#overview" class="mobile-nav-item is-active" data-view="overview"><span data-icon="grid"></span><span>Home</span></a>
+    <a href="#destinations" class="mobile-nav-item" data-view="destinations"><span data-icon="compass"></span><span>Explore</span></a>
+    <a href="#saved" class="mobile-nav-item" data-view="saved"><span data-icon="bookmark"></span><span>Saved</span><b id="mobile-saved-count">0</b></a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
