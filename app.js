@@ -376,7 +376,7 @@ function renderDirectory() {
   const totalResults = results.length + productResults.length;
   return '<section class="directory-section" id="directory" aria-labelledby="directory-title"><div class="section-heading">' +
     '<div><span class="eyebrow">The directory</span><h2 id="directory-title">' + title + '</h2><p>Independent destinations, connected in one place.</p></div>' +
-    '<span class="result-counter">' + String(totalResults).padStart(2, "0") + ' <span>' + (totalResults === 1 ? "MATCH" : "MATCHES") + '</span></span></div>'
+    '<span class="result-counter">' + String(totalResults).padStart(2, "0") + ' <span>' + (totalResults === 1 ? "MATCH" : "MATCHES") + '</span></span></div>' +
     '<div class="directory-tools">' + categoryFilters() + '<span class="directory-note">' +
       (state.query.trim() ? String(results.length + productResults.length).padStart(2, "0") + " MATCHES" : "Curated for the city") +
     '</span></div><div id="directory-results" aria-live="polite">' + resultMarkup + '</div></section>';
