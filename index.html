@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="color-scheme" content="dark">
+
+<meta name="theme-color" content="#06070a">
+
+<title>Account Access</title>
+
+<style>
+
+:root {
+
+    --bg: #06070a;
+
+    --card: rgba(22, 23, 29, .64);
+
+    --fill: rgba(255, 255, 255, .06);
+
+    --fill-hi: rgba(255, 255, 255, .095);
+
+    --text: #f5f5f7;
+
+    --text-2: #9b9da9;
+
+    --accent: #aab4ff;
+
+    --danger: #ff5d6c;
+
+    --ok: #34d399;
+
+    --ease: cubic-bezier(.32, .72, 0, 1);
+
+    color-scheme: dark;
+
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--bg); -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+
+body {
+
+    min-height: 100vh; min-height: 100dvh;
+
+    display: flex; justify-content: center; align-items: flex-start;
+
+    padding: 0 max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+
+    background: var(--bg);
+
+    color: var(--text);
+
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+
+    font-size: 16px; line-height: 1.4;
+
+    -webkit-font-smoothing: antialiased;
+
+    overflow-x: hidden;
+
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid rgba(170, 180, 255, .8); outline-offset: 3px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Ambient light: restrained, low-contrast depth ── */
+
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+
+.ambient i { position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; animation: drift 48s ease-in-out infinite alternate; }
+
+.ambient i:nth-child(1) { top: -42vmax; left: -30vmax; background: radial-gradient(closest-side, rgba(86, 100, 255, .17), transparent); }
+
+.ambient i:nth-child(2) { bottom: -46vmax; right: -30vmax; background: radial-gradient(closest-side, rgba(38, 178, 160, .11), transparent); animation-direction: alternate-reverse; animation-duration: 56s; }
+
+@keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0); } }
+
+/* ── Stage: card top is anchored so the composition never drifts ── */
+
+.stage { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; margin-top: clamp(24px, calc(50dvh - 300px), 150px); }
+
+.card {
+
+    --mx: 50%; --my: 0%;
+
+    position: relative;
+
+    width: 436px; max-width: 100%;
+
+    border-radius: 30px;
+
+    background: var(--card);
+
+    -webkit-backdrop-filter: blur(36px) saturate(150%);
+
+    backdrop-filter: blur(36px) saturate(150%);
+
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 50px 100px -24px rgba(0, 0, 0, .75);
+
+    overflow: hidden;
+
+}
+
+.card::before {            /* cursor-following edge light */
+
+    content: ""; position: absolute; inset: 0; z-index: 3; padding: 1px; border-radius: inherit; pointer-events: none;
+
+    background: radial-gradient(320px circle at var(--mx) var(--my), rgba(170, 180, 255, .55), rgba(255, 255, 255, .07) 55%, rgba(255, 255, 255, .05));
+
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+
+    -webkit-mask-composite: xor;
+
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+
+}
+
+.card-in { position: relative; margin: 0 auto; padding: 38px 36px 34px; }
+
+/* ── Keyed elements (animated by the motion engine) ── */
+
+[data-k] { transform-origin: 50% 40%; will-change: transform, opacity; }
+
+.off { display: none !important; }
+
+.ghosting { position: absolute !important; margin: 0 !important; z-index: 2; pointer-events: none; }
+
+/* ── Mark ── */
+
+.mark { position: relative; width: 48px; height: 48px; margin-bottom: 28px; border-radius: 50%; background: var(--text); }
+
+.mark svg { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; transition: opacity .35s ease, transform .6s var(--ease); }
+
+.mark .check { opacity: 0; transform: scale(.5); }
+
+.mark .check path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .5s var(--ease) .2s; }
+
+.mark[data-state="done"] .lock { opacity: 0; transform: scale(.5) rotate(-12deg); }
+
+.mark[data-state="done"] .check { opacity: 1; transform: none; }
+
+.mark[data-state="done"] .check path { stroke-dashoffset: 0; }
+
+/* ── Type ── */
+
+.title { position: relative; font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+
+.sub { position: relative; margin: 8px 0 24px; color: var(--text-2); font-size: 15px; line-height: 1.5; min-height: 1.5em; }
+
+.w { display: inline-block; }
+
+.ghost { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+
+.gw { display: block; }
+
+.btn .ghost { inset: 0; width: auto; display: grid; place-items: center; }
+
+/* ── Segmented control ── */
+
+.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; margin-bottom: 20px; border-radius: 13px; background: var(--fill); }
+
+.thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 10px; background: rgba(255, 255, 255, .13); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+
+.seg button { position: relative; height: 40px; border-radius: 10px; color: var(--text-2); font-size: 14px; font-weight: 500; transition: color .3s ease; }
+
+.seg button[aria-selected="true"] { color: var(--text); }
+
+/* ── Form grid ── */
+
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.form > * { grid-column: 1 / -1; justify-self: start; width: 100%; min-width: 0; }
+
+.form[data-mode="register"][data-cols="2"] > [data-k="name"],
+
+.form[data-mode="register"][data-cols="2"] > [data-k="err-name"] { grid-column: 1; }
+
+.form[data-mode="register"][data-cols="2"] > [data-k="email"],
+
+.form[data-mode="register"][data-cols="2"] > [data-k="err-email"] { grid-column: 2; }
+
+.field { position: relative; }
+
+.field input {
+
+    width: 100%; height: 58px; padding: 22px 52px 0 18px;
+
+    border: 0; border-radius: 16px; outline: none;
+
+    background: var(--fill); color: var(--text);
+
+    font: inherit; font-size: 16px;
+
+    -webkit-appearance: none; appearance: none;
+
+    transition: background-color .3s ease, box-shadow .3s ease;
+
+}
+
+.field input:-webkit-autofill { -webkit-text-fill-color: var(--text); transition: background-color 99999s; }
+
+.field input:focus { background: var(--fill-hi); box-shadow: inset 0 0 0 1.5px rgba(170, 180, 255, .5); }
+
+.field.invalid input { box-shadow: inset 0 0 0 1.5px rgba(255, 93, 108, .75); }
+
+.field input[readonly] { opacity: .6; }
+
+.field label { position: absolute; left: 18px; top: 19px; color: var(--text-2); font-size: 16px; line-height: 20px; pointer-events: none; transform-origin: left top; transition: transform .4s var(--ease), color .3s ease; white-space: nowrap; }
+
+.field input:focus + label, .field input:not(:placeholder-shown) + label, .field input:-webkit-autofill + label { transform: translateY(-9px) scale(.76); }
+
+.field input:focus + label { color: var(--accent); }
+
+.reveal { position: absolute; top: 7px; right: 6px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--text-2); transition: color .25s; }
+
+.reveal svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: opacity .25s; }
+
+.reveal .off-i, .reveal[aria-pressed="true"] .on-i { opacity: 0; }
+
+.reveal[aria-pressed="true"] .off-i { opacity: 1; }
+
+.msg { margin-top: -6px; padding: 0 6px; color: var(--danger); font-size: 13px; line-height: 1.4; }
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -3px 4px 0;
+  color: #e6bd78;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.hint::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 1px 2px 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+  cursor: pointer;
+  user-select: none;
+}
+.consent input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.consent-mark {
+  position: relative;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 6px;
+  background: rgba(255,255,255,.045);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22);
+  transition: background .24s var(--ease), box-shadow .24s var(--ease), transform .24s var(--ease);
+}
+.consent-mark::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 5px;
+  height: 9px;
+  border: solid #08090c;
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: rotate(45deg) scale(.65);
+  transition: opacity .2s ease, transform .28s var(--ease);
+}
+.consent input:checked + .consent-mark {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 18px rgba(170,180,255,.16);
+}
+.consent input:checked + .consent-mark::after {
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
+}
+.consent input:focus-visible + .consent-mark {
+  box-shadow: 0 0 0 4px rgba(170,180,255,.2), inset 0 0 0 1px var(--accent);
+}
+.consent a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: rgba(255,255,255,.28);
+  text-underline-offset: 3px;
+  transition: color .2s ease, text-decoration-color .2s ease;
+}
+.consent a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.banner { display: flex; gap: 10px; align-items: flex-start; margin-top: -2px; padding: 0 4px; color: var(--danger); font-size: 14px; line-height: 1.4; }
+
+.banner svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+
+.strength { margin-top: -2px; padding: 0 4px; }
+
+.track { height: 4px; border-radius: 4px; background: var(--fill); overflow: hidden; }
+
+.track i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--text-2); transition: width .55s var(--ease), background-color .4s; }
+
+.strength p { margin-top: 8px; color: var(--text-2); font-size: 13px; }
+
+.strength[data-level="1"] i { width: 25%; background: var(--danger); }
+
+.strength[data-level="2"] i { width: 50%; background: #ff9f43; }
+
+.strength[data-level="3"] i { width: 75%; background: #ffd166; }
+
+.strength[data-level="4"] i { width: 100%; background: var(--ok); }
+
+.aside { text-align: right; margin-top: -4px; }
+
+.aside.center { text-align: center; margin-top: 0; }
+
+.text-btn { padding: 8px 2px; color: var(--text-2); font-size: 14px; transition: color .25s; }
+
+.btn { position: relative; overflow: hidden; height: 56px; margin-top: 8px; border-radius: 16px; background: var(--text); color: #000; font-size: 16px; font-weight: 600; letter-spacing: -.01em; transition: background-color .25s, transform .3s var(--ease); }
+
+.btn:active { transform: scale(.975); }
+
+.btn .lbl { position: relative; display: inline-block; transition: opacity .25s; }
+
+.btn .spin { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; opacity: 0; transition: opacity .25s; }
+
+.btn .spin circle { fill: none; stroke: #000; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 38 100; transform-origin: center; animation: spin .8s linear infinite; }
+
+.btn.busy { cursor: progress; }
+
+.btn.busy .lbl { opacity: 0; }
+
+.btn.busy .spin { opacity: 1; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (hover: hover) {
+
+    .btn:hover { background: #fff; }
+
+    .text-btn:hover, .reveal:hover, .seg button:hover { color: var(--text); }
+
+}
+
+@media (max-width: 480px) {
+
+    .card-in { padding: 30px 22px 26px; }
+
+    .title { font-size: 26px; }
+
+    .sub { min-height: 2.9em; }
+
+}
+
+@media (max-height: 640px) { .mark { margin-bottom: 20px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient i { animation: none; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="ambient" aria-hidden="true"><i></i><i></i></div>
+
+<p class="sr" id="live" aria-live="polite"></p>
+
+<div class="stage">
+
+<main class="card" id="card">
+
+  <div class="card-in" id="inner">
+
+    <div class="mark" data-k="mark" id="mark" data-state="idle" aria-hidden="true">
+
+        <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+
+        <svg class="check" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.500"/></svg>
+
+    </div>
+
+    <h1 class="title" data-k="title" id="title"><span class="sr"></span></h1>
+
+    <p class="sub" data-k="sub" id="sub"><span class="sr"></span></p>
+
+    <div class="seg" data-k="tabs" id="seg" role="tablist" aria-label="Account access" data-active="login">
+
+        <span class="thumb" id="thumb" aria-hidden="true"></span>
+
+        <button type="button" role="tab" id="tab-login" data-mode="login" aria-selected="true" aria-controls="form">Sign in</button>
+
+        <button type="button" role="tab" id="tab-register" data-mode="register" aria-selected="false" aria-controls="form" tabindex="-1">Create account</button>
+
+    </div>
+
+    <form class="form" id="form" method="post" action="#" novalidate data-mode="login" data-cols="1">
+
+        <div class="field off" data-k="name">
+
+            <input id="name" name="name" type="text" placeholder=" " autocomplete="name" autocapitalize="words" required aria-describedby="err-name" aria-invalid="false">
+
+            <label for="name">Full name</label>
+
+        </div>
+
+        <div class="field" data-k="email">
+
+            <input id="email" name="email" type="email" placeholder=" " autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required aria-describedby="err-email" aria-invalid="false">
+
+            <label for="email">Email address</label>
+
+        </div>
+
+        <div class="msg off" data-k="err-name" id="err-name"><p></p></div>
+
+        <div class="msg off" data-k="err-email" id="err-email"><p></p></div>
+
+        <div class="field" data-k="password">
+
+            <input id="password" name="password" type="password" placeholder=" " autocomplete="current-password" autocapitalize="none" spellcheck="false" required aria-describedby="err-password caps-hint strength-text" aria-invalid="false">
+
+            <label for="password">Password</label>
+
+            <button type="button" class="reveal" id="reveal" aria-label="Show password" aria-pressed="false">
+
+                <svg class="on-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+
+                <svg class="off-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10 10 0 0 1 12 19c-6.500 0-10-7-10-7a17 17 0 0 1 4.100-4.900M9.900 5.200A9 9 0 0 1 12 5c6.500 0 10 7 10 7a17 17 0 0 1-2.200 3.200M2 2l20 20"/><path d="M14.100 14.100a3 3 0 1 1-4.200-4.200"/></svg>
+
+            </button>
+
+        </div>
+
+        <div class="hint off" data-k="caps" id="caps-hint" role="status" aria-live="polite">Caps Lock is on</div>
+
+      <div class="msg off" data-k="err-password" id="err-password"><p></p></div>
+
+        <div class="strength off" data-k="strength" id="strength" data-level="0">
+
+            <div class="track"><i></i></div>
+
+            <p id="strength-text">Use at least 8 characters.</p>
+
+        </div>
+
+        <label class="consent off" data-k="terms" for="terms-check">
+        <input id="terms-check" name="terms" type="checkbox" required aria-describedby="err-terms" aria-invalid="false">
+        <span class="consent-mark" aria-hidden="true"></span>
+        <span>I agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</span>
+      </label>
+      <div class="msg off" data-k="err-terms" id="err-terms" role="alert" aria-live="assertive"><p id="terms-error-text"></p></div>
+
+      <div class="aside" data-k="forgot"><button type="button" class="text-btn" data-go="recover">Forgot password?</button></div>
+
+        <div class="banner off" data-k="banner" role="alert">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 7.500v5.500M12 16.500v.01"/></svg>
+
+            <span id="banner-text"></span>
+
+        </div>
+
+        <button class="btn" type="submit" data-k="cta" id="cta">
+
+            <span class="lbl" id="lbl"><span class="sr"></span></span>
+
+            <svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+
+        </button>
+
+        <div class="aside center off" data-k="back"><button type="button" class="text-btn" data-go="login">Back to sign in</button></div>
+
+    </form>
+
+  </div>
+
+</main>
+
+</div>
+
+<script>
+
+(() => {
+
+'use strict';
+
+/* ── Configuration: point these at your auth API ──
+
+   JSON POST → success: 2xx, optional { "redirect": "/path" }
+
+   failure: 4xx/5xx with optional { "message": "…", "errors": { "email": "…" } } */
+
+const CONFIG = {
+
+    endpoints: { login: '/api/auth/login', register: '/api/auth/register', recover: '/api/auth/recover' },
+
+    home: '/',
+
+    timeout: 15000
+
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ════════════════════════════════════════════════════════
+
+   MOTION ENGINE
+
+   Per-element spring simulation. Every element owns independent
+
+   channels (x, y, scale, opacity, width, height) with their own
+
+   position and velocity, so a new transition can start at any moment
+
+   and inherit the motion already in flight.
+
+   ════════════════════════════════════════════════════════ */
+
+const EPS = { x: .04, y: .04, s: .0008, o: .002, w: .05, h: .05 };
+
+const active = new Set();
+
+let raf = 0, prev = 0;
+
+const ch = p => ({ p, v: 0, t: undefined });
+
+const mot = el => el._m || (el._m = {
+
+    el, k: 200, d: 24, start: 0, keep: false, cb: [], render: null, eps: null,
+
+    c: { x: ch(0), y: ch(0), s: ch(1), o: ch(1), w: ch(), h: ch() }
+
+});
+
+function apply(m) {
+
+    if (m.render) return m.render(m);
+
+    const { x, y, s, o, w, h } = m.c, st = m.el.style;
+
+    st.transform = (x.p || y.p || s.p !== 1) ? `translate3d(${x.p}px,${y.p}px,0) scale(${s.p})` : '';
+
+    st.opacity = o.p === 1 ? '' : o.p;
+
+    if (w.p !== undefined) st.width = w.p + 'px';
+
+    if (h.p !== undefined) st.height = h.p + 'px';
+
+}
+
+function finish(m) {
+
+    if (!m.keep && !m.render) for (const key of ['w', 'h']) {
+
+        const c = m.c[key];
+
+        if (c.p !== undefined) { c.p = c.t = undefined; c.v = 0; m.el.style[key === 'w' ? 'width' : 'height'] = ''; }
+
+    }
+
+    apply(m);
+
+    m.cb.splice(0).forEach(f => f());
+
+}
+
+function drive(el, to, { k = 200, d = 24, delay = 0, from, reset = false, keep = false, done } = {}) {
+
+    const m = mot(el);
+
+    m.k = k; m.d = d; if (keep) m.keep = true;
+
+    if (from) for (const key in from) { m.c[key].p = from[key]; if (reset) m.c[key].v = 0; }
+
+    for (const key in to) { const c = m.c[key]; if (c.p === undefined) c.p = to[key]; c.t = to[key]; }
+
+    if (done) m.cb.push(done);
+
+    if (reduce.matches) {
+
+        for (const key in m.c) { const c = m.c[key]; if (c.t !== undefined) { c.p = c.t; c.v = 0; } }
+
+        active.delete(m); finish(m); return m;
+
+    }
+
+    m.start = performance.now() + delay;
+
+    apply(m);
+
+    active.add(m);
+
+    if (!raf) { prev = performance.now(); raf = requestAnimationFrame(tick); }
+
+    return m;
+
+}
+
+function tick(now) {
+
+    const dt = Math.min(.032, (now - prev) / 1000 || .016); prev = now;
+
+    const n = Math.ceil(dt / .004), h = dt / n;
+
+    for (const m of [...active]) {
+
+        if (now < m.start) continue;
+
+        let moving = false;
+
+        for (const key in m.c) {
+
+            const c = m.c[key];
+
+            if (c.t === undefined) continue;
+
+            for (let i = 0; i < n; i++) { c.v += (-m.k * (c.p - c.t) - m.d * c.v) * h; c.p += c.v * h; }
+
+            const e = (m.eps && m.eps[key]) || EPS[key];
+
+            if (Math.abs(c.p - c.t) < e && Math.abs(c.v) < e * 10) { c.p = c.t; c.v = 0; } else moving = true;
+
+        }
+
+        apply(m);
+
+        if (!moving) { active.delete(m); finish(m); }
+
+    }
+
+    raf = active.size ? requestAnimationFrame(tick) : 0;
+
+    if (!raf) syncCard();
+
+}
+
+/* Spring presets, one character per element role */
+
+const SP = {
+
+    text:  { k: 300, d: 30 },
+
+    field: { k: 240, d: 25 },
+
+    btn:   { k: 270, d: 21 },
+
+    mark:  { k: 220, d: 26 },
+
+    tabs:  { k: 260, d: 27 },
+
+    card:  { k: 170, d: 26 }
+
+};
+
+const roleOf = el => ({ title: 'text', sub: 'text', cta: 'btn', mark: 'mark', tabs: 'tabs' }[el.dataset.k] || 'field');
+
+/* ════════════════════════════════════════════════════════
+
+   LAYOUT TRANSITION (FLIP + springs)
+
+   1. Measure every visible keyed element where it is *right now*,
+
+      including any in-flight transform.
+
+   2. Apply the new state to the DOM instantly.
+
+   3. Measure where each element belongs.
+
+   4. Springs carry each element from its old position to its new one.
+
+      Surviving elements keep their identity, new ones emerge, and
+
+      departing ones dissolve in place without affecting layout.
+
+   ════════════════════════════════════════════════════════ */
+
+const card = $('#card'), inner = $('#inner'), form = $('#form');
+
+const K = {}; $$('[data-k]').forEach(el => K[el.dataset.k] = el);
+
+const isOff = el => el.classList.contains('off');
+
+const isGhost = el => el.classList.contains('ghosting');
+
+const isVisible = el => !isOff(el) && !isGhost(el);
+
+function unghost(el) {
+
+    el.classList.remove('ghosting'); el.inert = false;
+
+    el.style.left = el.style.top = el.style.width = '';
+
+    mot(el).cb.length = 0;
+
+}
+
+function clearVisual(el) {
+
+    el.style.transform = '';
+
+    const m = el._m;
+
+    if (m && m.c.w.p !== undefined) el.style.width = '';
+
+}
+
+function transition(change) {
+
+    const keyed = Object.values(K);
+
+    const first = new Map();
+
+    keyed.forEach(el => { if (!isOff(el)) first.set(el, el.getBoundingClientRect()); });
+
+    const want = new Map();
+
+    change((el, on) => want.set(el, !!on));
+
+    const staying = [], leaving = [], entering = [];
+
+    keyed.forEach(el => {
+
+        const was = first.has(el), ghost = isGhost(el);
+
+        const on = want.has(el) ? want.get(el) : (was && !ghost);
+
+        if (on) (was ? staying : entering).push(el);
+
+        else if (was && !ghost) leaving.push(el);
+
+    });
+
+    staying.forEach(el => { if (isGhost(el)) unghost(el); clearVisual(el); });
+
+    leaving.forEach(el => {
+
+        const m = mot(el), f = first.get(el);
+
+        el.style.transform = '';
+
+        m.c.x.p = m.c.y.p = 0; m.c.x.v = m.c.y.v = 0;
+
+        m.c.w.p = m.c.w.t = undefined;
+
+        el.style.width = f.width + 'px';
+
+        el.classList.add('ghosting'); el.inert = true;
+
+    });
+
+    entering.forEach(el => el.classList.remove('off'));
+
+    const ir = inner.getBoundingClientRect();
+
+    leaving.forEach(el => {
+
+        const f = first.get(el);
+
+        el.style.left = (f.left - ir.left) + 'px';
+
+        el.style.top = (f.top - ir.top) + 'px';
+
+    });
+
+    const H = inner.offsetHeight, W = inner.offsetWidth;
+
+    /* Surviving elements: spring from old geometry to new */
+
+    const items = staying.map(el => {
+
+        const f = first.get(el), l = el.getBoundingClientRect();
+
+        return { el, f, l, dx: f.left - l.left, dy: f.top - l.top, dw: f.width - l.width };
+
+    }).sort((a, b) => a.l.top - b.l.top);
+
+    const down = items.reduce((s, i) => s + i.dy, 0) < 0;   // lead with the side that moves into free space
+
+    items.forEach((i, idx) => {
+
+        const { el, dx, dy, dw } = i, m = mot(el);
+
+        const busy = active.has(m);
+
+        if (!busy && Math.abs(dx) < .3 && Math.abs(dy) < .3 && Math.abs(dw) < .3) return;
+
+        const rank = down ? items.length - 1 - idx : idx;
+
+        const from = { x: dx, y: dy }, to = { x: 0, y: 0, s: 1, o: 1 };
+
+        if (Math.abs(dw) > .5) { el.style.width = i.f.width + 'px'; from.w = i.f.width; to.w = i.l.width; }
+
+        else { m.c.w.p = m.c.w.t = undefined; }
+
+        drive(el, to, { ...SP[roleOf(el)], delay: Math.min(rank * 14, 84), from });   // velocity in flight is inherited
+
+    });
+
+    /* New elements: spatial emergence */
+
+    entering.forEach((el, idx) => {
+
+        drive(el, { x: 0, y: 0, s: 1, o: 1 }, { ...SP[roleOf(el)], delay: 110 + idx * 45, from: { x: 0, y: 14, s: .94, o: 0 }, reset: true });
+
+    });
+
+    /* Departing elements: dissolve where they stand */
+
+    leaving.forEach(el => {
+
+        drive(el, { o: 0, s: .96, y: -6 }, {
+
+            k: 300, d: 32,
+
+            done: () => {
+
+                el.classList.add('off'); el.classList.remove('ghosting'); el.inert = false;
+
+                el.style.left = el.style.top = el.style.width = '';
+
+            }
+
+        });
+
+    });
+
+    /* Container geometry follows its content */
+
+    drive(card, { w: W, h: H }, { ...SP.card, keep: true });
+
+}
+
+/* Words are first-class animated nodes: outgoing words lift away,
+
+   incoming words rise into place, staggered. */
+
+function setText(el, text, host = el) {
+
+    if (el._text === text) return;
+
+    const initial = el._text === undefined;
+
+    el._text = text;
+
+    $('.sr', el).textContent = text;
+
+    const old = $$(':scope > .w', el);
+
+    [...el.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
+
+    const fresh = text.split(' ').map(t => {
+
+        const s = document.createElement('span');
+
+        s.className = 'w'; s.setAttribute('aria-hidden', 'true'); s.textContent = t; return s;
+
+    });
+
+    fresh.forEach((s, i) => { el.append(s); if (i < fresh.length - 1) el.append(' '); });
+
+    if (old.length && !reduce.matches) {
+
+        const g = document.createElement('span'), gw = document.createElement('span');
+
+        g.className = 'ghost'; gw.className = 'gw';
+
+        old.forEach((w, i) => { gw.append(w); if (i < old.length - 1) gw.append(' '); });
+
+        g.append(gw); host.append(g);
+
+        let n = old.length;
+
+        old.forEach((w, i) => drive(w, { y: -10, o: 0 }, { k: 340, d: 34, delay: i * 20, done: () => { if (--n === 0) g.remove(); } }));
+
+    } else old.forEach(w => w.remove());
+
+    if (!initial) fresh.forEach((w, i) => drive(w, { y: 0, o: 1 }, { k: 260, d: 24, delay: 90 + i * 38, from: { y: 12, o: 0 }, reset: true }));
+
+}
+
+/* ── Card geometry ── */
+
+const widthFor = mode => Math.min(mode === 'register' ? 560 : 436, document.documentElement.clientWidth - 32);
+
+function syncCard() {
+
+    const W = widthFor(state.mode);
+
+    inner.style.width = W + 'px';
+
+    form.dataset.cols = W >= 520 ? '2' : '1';
+
+    const H = inner.offsetHeight, m = mot(card);
+
+    m.keep = true;
+
+    m.c.w.p = m.c.w.t = W; m.c.h.p = m.c.h.t = H;
+
+    apply(m);
+
+    syncThumb();
+
+}
+
+addEventListener('resize', () => { if (!active.size) syncCard(); });
+
+new ResizeObserver(() => { if (!active.size) syncCard(); }).observe(inner);
+
+/* ── Spotlight on card edge ── */
+
+let pt = 0;
+
+card.addEventListener('pointermove', e => {
+
+    if (pt) return;
+
+    pt = requestAnimationFrame(() => {
+
+        const r = card.getBoundingClientRect();
+
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+
+        pt = 0;
+
+    });
+
+});
+
+/* ════════════════════════════════════════════════════════
+
+   AUTH STATE
+
+   ════════════════════════════════════════════════════════ */
+
+const input = { name: $('#name'), email: $('#email'), password: $('#password') };
+
+const state = { mode: 'login', busy: false };
+
+const cta = $('#cta'), thumb = $('#thumb'), seg = $('#seg');
+
+const MODES = {
+
+    login:    { title: 'Welcome back',        sub: 'Sign in with your email and password.', cta: 'Sign in',         on: ['mark', 'title', 'sub', 'tabs', 'email', 'password', 'forgot', 'cta'], fields: ['email', 'password'] },
+
+    register: { title: 'Create your account', sub: 'Add your details to get started.',      cta: 'Create account',  on: ['mark', 'title', 'sub', 'tabs', 'name', 'email', 'password', 'strength', 'terms', 'cta'], fields: ['name', 'email', 'password'] },
+
+    recover:  { title: 'Reset your password', sub: 'We’ll email you a link to reset it.',   cta: 'Send reset link', on: ['mark', 'title', 'sub', 'email', 'cta', 'back'], fields: ['email'] },
+
+    done:     { on: ['mark', 'title', 'sub', 'cta'], fields: [] }
+
+};
+
+const ERRORS = ['err-name', 'err-email', 'err-password', 'err-terms', 'banner'];
+
+/* Tab thumb: its own spring, in tab-widths */
+
+const tm = mot(thumb);
+
+tm.eps = { x: .0004 };
+
+tm.keep = true;
+
+tm.render = m => { thumb.style.transform = `translate3d(${m.c.x.p * 100}%,0,0)`; };
+
+function syncThumb() { const x = state.mode === 'register' ? 1 : 0; tm.c.x.p = tm.c.x.t = x; tm.render(tm); }
+
+function setMode(mode, over = {}, { focus = false } = {}) {
+
+    const cfg = MODES[mode];
+
+    transition(show => {
+
+        state.mode = mode;
+
+        form.dataset.mode = mode;
+
+        inner.style.width = widthFor(mode) + 'px';
+
+        form.dataset.cols = widthFor(mode) >= 520 ? '2' : '1';
+
+        Object.keys(K).forEach(k => show(K[k], cfg.on.includes(k)));   // errors are never in `on`, so they close
+
+        setText($('#title'), over.title || cfg.title);
+
+        setText($('#sub'), over.sub || cfg.sub);
+
+        setText($('#lbl'), over.cta || cfg.cta, cta);
+
+        if (mode === 'login' || mode === 'register') {
+
+            seg.dataset.active = mode;
+
+            $$('[role="tab"]', seg).forEach(t => { const on = t.dataset.mode === mode; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+
+        }
+
+        $('#mark').dataset.state = mode === 'done' ? 'done' : 'idle';
+
+        input.password.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+
+        Object.keys(input).forEach(n => { K[n].classList.remove('invalid'); input[n].setAttribute('aria-invalid', 'false'); });
+        if (mode !== 'register') $('#terms-check').checked = false;
+        $('#terms-check').setAttribute('aria-invalid', 'false');
+        $('#terms-error-text').textContent = '';
+        if (mode === 'register') updateStrength();
+
+        $('#live').textContent = (over.title || cfg.title) + '. ' + (over.sub || cfg.sub);
+
+    });
+
+    if (mode === 'login' || mode === 'register') drive(thumb, { x: mode === 'register' ? 1 : 0 }, { k: 320, d: 26, keep: true });
+
+    if (focus && cfg.fields[0]) input[cfg.fields[0]].focus({ preventScroll: true });
+
+}
+
+$$('[role="tab"]', seg).forEach(t => t.addEventListener('click', () => setMode(t.dataset.mode)));
+
+seg.addEventListener('keydown', e => {
+
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+
+    e.preventDefault();
+
+    const next = state.mode === 'login' ? 'register' : 'login';
+
+    setMode(next); $('#tab-' + next).focus();
+
+});
+
+$$('[data-go]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.go, {}, { focus: true })));
+
+$('#reveal').addEventListener('click', e => {
+  const show = input.password.type === 'password';
+  input.password.type = show ? 'text' : 'password';
+  e.currentTarget.setAttribute('aria-pressed', show);
+  e.currentTarget.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  input.password.focus({ preventScroll: true });
+});
+
+/* Caps Lock feedback is contextual and leaves with the same spring as field errors. */
+function updateCapsHint(event) {
+  const supported = event && typeof event.getModifierState === 'function';
+  const activeMode = state.mode === 'login' || state.mode === 'register';
+  const visible = !!(supported && event.getModifierState('CapsLock') && activeMode);
+  if (visible !== isVisible(K.caps)) transition(show => show(K.caps, visible));
+}
+input.password.addEventListener('keydown', updateCapsHint);
+input.password.addEventListener('keyup', updateCapsHint);
+input.password.addEventListener('focus', updateCapsHint);
+input.password.addEventListener('blur', () => {
+  if (isVisible(K.caps)) transition(show => show(K.caps, false));
+});
+
+/* Consent feedback participates in the same layout transition system. */
+function setTermsError(message = '') {
+  const el = K['err-terms'];
+  const visible = !!message;
+  $('#terms-check').setAttribute('aria-invalid', String(visible));
+  if (visible) $('#terms-error-text').textContent = message;
+  if (visible !== isVisible(el)) transition(show => show(el, visible));
+}
+$('#terms-check').addEventListener('change', () => {
+  if ($('#terms-check').checked) setTermsError('');
+});
+
+/* ── Validation & contextual errors ── */
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function strength(v) {
+
+    if (!v) return 0;
+
+    return Math.max(1, (v.length >= 8) + (v.length >= 12) + (/[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v)) + /[^A-Za-z0-9]/.test(v));
+
+}
+
+const RULES = {
+
+    name: v => v.trim().length < 2 ? 'Enter your full name.' : '',
+
+    email: v => !v.trim() ? 'Enter your email address.' : !EMAIL.test(v.trim()) ? 'Enter a valid email address.' : '',
+
+    password: v => state.mode === 'login' ? (v ? '' : 'Enter your password.')
+
+        : v.length < 8 ? 'Use at least 8 characters.' : strength(v) < 2 ? 'Add capitals, numbers or symbols.' : ''
+
+};
+
+const LEVELS = ['Use at least 8 characters.', 'Weak. Make it longer.', 'Fair. Add numbers or symbols.', 'Good. Almost there.', 'Strong password.'];
+
+function updateStrength() {
+
+    const l = strength(input.password.value);
+
+    K.strength.dataset.level = l;
+
+    $('#strength-text').textContent = LEVELS[l];
+
+}
+
+/* Errors enter and leave through the same transition system */
+
+function setErrors(map, banner) {
+
+    const changes = Object.entries(map).some(([n, msg]) => !!msg !== isVisible(K['err-' + n]))
+
+        || (banner !== undefined && !!banner !== isVisible(K.banner));
+
+    const run = show => {
+
+        for (const [n, msg] of Object.entries(map)) {
+
+            K[n].classList.toggle('invalid', !!msg);
+
+            input[n].setAttribute('aria-invalid', !!msg);
+
+            if (msg) $('p', K['err-' + n]).textContent = msg;
+
+            show(K['err-' + n], !!msg);
+
+        }
+
+        if (banner !== undefined) { if (banner) $('#banner-text').textContent = banner; show(K.banner, !!banner); }
+
+    };
+
+    changes ? transition(run) : run(() => {});
+
+}
+
+const check = n => { const m = RULES[n](input[n].value); setErrors({ [n]: m }); return !m; };
+
+Object.keys(input).forEach(n => {
+
+    input[n].addEventListener('blur', () => { if (input[n].value) check(n); });
+
+    input[n].addEventListener('input', () => {
+
+        if (K[n].classList.contains('invalid')) check(n);
+
+        if (n === 'password' && state.mode === 'register') updateStrength();
+
+        if (isVisible(K.banner)) setErrors({}, '');
+
+    });
+
+});
+
+/* ── Network ── */
+
+class AuthError extends Error { constructor(m, fields) { super(m); this.fields = fields; } }
+
+const STATUS = { 400: 'Check your details and try again.', 401: 'The email or password is incorrect.', 403: 'Access to this account isn’t available.', 409: 'An account with this email already exists.', 422: 'Check your details and try again.', 429: 'Too many attempts. Wait a moment and try again.' };
+
+async function request(mode, payload) {
+
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), CONFIG.timeout);
+
+    let res;
+
+    try {
+
+        res = await fetch(CONFIG.endpoints[mode], { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, credentials: 'same-origin', body: JSON.stringify(payload), signal: ctrl.signal });
+
+    } catch (err) {
+
+        throw new AuthError(err.name === 'AbortError' ? 'The request timed out. Try again.' : 'Can’t reach the server. Check your connection and try again.');
+
+    } finally { clearTimeout(timer); }
+
+    let data = {}; try { data = await res.json(); } catch { /* empty body */ }
+
+    if (!res.ok) throw new AuthError(data.message || (data.errors ? '' : STATUS[res.status] || 'Something went wrong. Try again.'), data.errors);
+
+    return data;
+
+}
+
+function setBusy(b) {
+
+    state.busy = b;
+
+    cta.classList.toggle('busy', b); cta.setAttribute('aria-busy', b);
+
+    Object.values(input).forEach(i => i.readOnly = b);
+    $('#terms-check').disabled = b;
+    $('#reveal').disabled = b;
+    cta.disabled = b;
+    $('[role="tab"]', seg).forEach(t => t.disabled = b);
+    $('[data-go]').forEach(t => t.disabled = b);
+
+}
+
+const safePath = p => {
+  if (typeof p !== 'string' || !p.startsWith('/') || p.startsWith('//') || p.includes('\\')) return CONFIG.home;
+  try {
+    const url = new URL(p, location.origin);
+    if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) return CONFIG.home;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return CONFIG.home;
+  }
+};
+
+let doneAction = () => {};
+
+form.addEventListener('submit', async e => {
+
+    e.preventDefault();
+
+    if (state.busy) return;
+
+    if (state.mode === 'done') return doneAction();
+
+    const mode = state.mode, map = {};
+
+    let bad = null;
+
+    MODES[mode].fields.forEach(n => { map[n] = RULES[n](input[n].value); if (map[n] && !bad) bad = n; });
+
+    setErrors(map, '');
+    const termsAccepted = mode !== 'register' || $('#terms-check').checked;
+    setTermsError(termsAccepted ? '' : 'Accept the Terms and Privacy Policy before creating an account.');
+    if (bad) return input[bad].focus();
+    if (!termsAccepted) return $('#terms-check').focus({ preventScroll: true });
+
+    const payload = { email: input.email.value.trim() };
+
+    if (mode !== 'recover') payload.password = input.password.value;
+
+    if (mode === 'register') payload.name = input.name.value.trim();
+
+    setBusy(true);
+
+    try {
+
+        const data = await request(mode, payload);
+
+        const first = (payload.name || '').split(' ')[0];
+
+        const out = {
+
+            login:    { title: 'You’re signed in',  sub: 'Welcome back.', cta: 'Continue' },
+
+            register: { title: 'Account created',   sub: first ? `Welcome, ${first}. Your account is ready.` : 'Your account is ready.', cta: 'Continue' },
+
+            recover:  { title: 'Check your email',  sub: `If an account exists for ${payload.email}, a reset link is on its way.`, cta: 'Back to sign in' }
+
+        }[mode];
+
+        doneAction = mode === 'recover'
+
+            ? () => { form.reset(); K.strength.dataset.level = 0; setMode('login', {}, { focus: true }); }
+
+            : () => location.assign(safePath(data.redirect));
+
+        setMode('done', out);
+
+    } catch (err) {
+
+        if (err.fields) setErrors(Object.fromEntries(Object.entries(err.fields).filter(([n]) => input[n]).map(([n, m]) => [n, String(m)])), err.message || '');
+
+        else setErrors({}, err.message);
+
+    } finally { setBusy(false); }
+
+});
+
+/* ── Initial state & coordinated entrance ── */
+
+setText($('#title'), MODES.login.title);
+
+setText($('#sub'), MODES.login.sub);
+
+setText($('#lbl'), MODES.login.cta, cta);
+
+$('#live').textContent = '';
+$('#terms-check').setAttribute('aria-invalid', 'false');
+$('#password').setAttribute('aria-invalid', 'false');
+
+syncCard();
+
+drive(card, { o: 1, s: 1, y: 0 }, { k: 140, d: 22, keep: true, from: { o: 0, s: .985, y: 22 } });
+
+Object.values(K).filter(el => !isOff(el)).forEach((el, i) => {
+
+    drive(el, { y: 0, o: 1 }, { ...SP[roleOf(el)], k: 150, d: 20, delay: 180 + i * 55, from: { y: 16, o: 0 }, reset: true });
+
+});
+
+})();
+
+</script>
+
+</body>
+
+</html>
